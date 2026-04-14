@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme {
   /* Deep Navy Base Palette */
@@ -83,4 +84,41 @@
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 175, 55, 0.3);
+}
+
+/* ─── Prose (Markdown) Table Overrides ───────────────────────────────────── */
+/* Applies to the white markdown card in AppWorkspace                         */
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.prose table thead th {
+  background-color: #1f2937 !important;
+  color: #ffffff !important;
+  padding: 0.75rem 1rem !important;
+  vertical-align: middle;
+  font-weight: 600;
+  text-align: left;
+}
+
+.prose table tbody td {
+  padding: 0.75rem 1rem !important;
+  vertical-align: middle;
+  color: #374151;
+}
+
+.prose table tbody tr:nth-child(even) td {
+  background-color: #f3f4f6;
+}
+
+.prose table tbody tr:nth-child(odd) td {
+  background-color: #ffffff;
+}
+
+.prose table tbody tr:hover td {
+  background-color: #e5e7eb;
+  transition: background-color 0.15s ease;
 }

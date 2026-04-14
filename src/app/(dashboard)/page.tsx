@@ -1,34 +1,32 @@
-"use client";
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+import { getUserAccessibleApps } from '@/lib/access';
+import AppsGrid from '@/components/apps/AppsGrid';
 
-import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { DashboardStats } from "@/components/dashboard/DashboardStats";
-import { DashboardCharts } from "@/components/dashboard/DashboardCharts";
-import { ActivityTimeline } from "@/components/dashboard/ActivityTimeline";
-import { QuickActions } from "@/components/dashboard/QuickActions";
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
-export default function DashboardPage() {
+export default async function AppsPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+
+  const [accessibleSlugs, { data: apps }] = await Promise.all([
+    getUserAccessibleApps(user.id),
+    supabase.from('micro_apps').select('*').order('created_at', { ascending: true })
+  ]);
+
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-1000">
-      {/* Header with Greeting & Date */}
-      <DashboardHeader />
-
-      {/* Key Performance Indicators */}
-      <DashboardStats />
-
-      {/* Main Content Grid: Charts & Complex Components */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-        <div className="xl:col-span-2 space-y-8">
-           <DashboardCharts />
-           
-           {/* Detailed Data Row Example (Placeholder for future scale) */}
-           <div className="h-4 bg-linear-to-r from-primary/5 to-transparent rounded-full blur-sm" />
-        </div>
-
-        <div className="xl:col-span-1 space-y-8">
-          <QuickActions />
-          <ActivityTimeline />
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-white">
+          Mis Aplicaciones
+        </h1>
+        <p className="text-white/50 mt-1">
+          Explora las herramientas de IA disponibles en tu plan
+        </p>
       </div>
+      <AppsGrid apps={apps ?? []} accessibleSlugs={accessibleSlugs} />
     </div>
   );
 }
